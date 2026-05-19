@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sobre Mí | Lumière Studio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-primary: #0a0a0a; --bg-secondary: #111111; --bg-card: #1a1a1a;
+            --bg-hover: #222222; --text-primary: #f5f5f5; --text-secondary: #a0a0a0;
+            --text-muted: #666666; --accent: #c9a227; --accent-light: #e8d5a3;
+            --border: #2a2a2a;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg-primary); color: var(--text-primary); line-height: 1.6; }
+        h1, h2, h3, h4 { font-family: 'Cormorant Garamond', serif; font-weight: 300; }
+
+        .navbar { position: fixed; top: 0; width: 100%; z-index: 1000; background: rgba(10,10,10,0.95); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); }
+        .nav-container { max-width: 1400px; margin: 0 auto; padding: 1.2rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+        .logo { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; color: var(--text-primary); }
+        .logo-icon { width: 45px; height: 45px; border: 2px solid var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--accent); font-size: 1.1rem; }
+        .logo-text { font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; font-weight: 300; letter-spacing: 2px; }
+        .logo-text span { color: var(--accent); font-weight: 400; }
+        .nav-links { display: flex; gap: 3rem; list-style: none; align-items: center; }
+        .nav-links a { text-decoration: none; color: var(--text-secondary); font-weight: 400; font-size: 0.9rem; letter-spacing: 1px; text-transform: uppercase; transition: color 0.3s; position: relative; }
+        .nav-links a::after { content: ''; position: absolute; bottom: -6px; left: 0; width: 0; height: 1px; background: var(--accent); transition: width 0.3s; }
+        .nav-links a:hover::after, .nav-links a.active::after { width: 100%; }
+        .nav-links a:hover, .nav-links a.active { color: var(--accent); }
+        .mobile-menu { display: none; font-size: 1.5rem; cursor: pointer; color: var(--text-primary); }
+
+        .page-header { padding-top: 120px; padding-bottom: 3rem; text-align: center; }
+        .page-header h1 { font-size: 4rem; letter-spacing: 3px; margin-bottom: 1rem; }
+        .page-header p { color: var(--text-secondary); font-size: 1rem; }
+        .section-line { width: 60px; height: 1px; background: var(--accent); margin: 2rem auto; }
+
+        .about-section { padding: 2rem 0 6rem; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
+        .about-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 4rem; align-items: center; }
+        .about-image { position: relative; }
+        .about-image img { width: 100%; border-radius: 4px; filter: grayscale(20%); }
+        .about-image::before {
+            content: ''; position: absolute; top: 20px; left: 20px; right: -20px; bottom: -20px;
+            border: 1px solid var(--accent); border-radius: 4px; z-index: -1;
+        }
+        .about-content h2 { font-size: 2.5rem; margin-bottom: 1.5rem; letter-spacing: 2px; }
+        .about-content p { color: var(--text-secondary); margin-bottom: 1.5rem; line-height: 1.8; }
+        .about-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--border); }
+        .about-stat h3 { font-size: 2.5rem; color: var(--accent); font-family: 'Cormorant Garamond', serif; }
+        .about-stat p { color: var(--text-muted); font-size: 0.85rem; margin: 0; }
+
+        .equipment-section { background: var(--bg-secondary); padding: 6rem 0; }
+        .equipment-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; }
+        .equipment-card { background: var(--bg-card); border: 1px solid var(--border); padding: 2rem; text-align: center; transition: all 0.3s; }
+        .equipment-card:hover { border-color: var(--accent); }
+        .equipment-card i { font-size: 2rem; color: var(--accent); margin-bottom: 1rem; }
+        .equipment-card h4 { font-size: 1.1rem; margin-bottom: 0.5rem; }
+        .equipment-card p { color: var(--text-muted); font-size: 0.85rem; }
+
+        .awards-section { padding: 6rem 0; }
+        .awards-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+        .award-card {
+            background: var(--bg-card); border: 1px solid var(--border); padding: 2.5rem;
+            position: relative; transition: all 0.3s;
+        }
+        .award-card:hover { border-color: var(--accent); }
+        .award-card .year { color: var(--accent); font-size: 0.85rem; letter-spacing: 2px; margin-bottom: 1rem; display: block; }
+        .award-card h4 { font-size: 1.3rem; margin-bottom: 0.5rem; }
+        .award-card p { color: var(--text-muted); font-size: 0.9rem; }
+        .award-card i { position: absolute; top: 2rem; right: 2rem; color: var(--accent); font-size: 1.5rem; opacity: 0.3; }
+
+        .process-section { background: var(--bg-secondary); padding: 6rem 0; }
+        .process-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; }
+        .process-step { text-align: center; position: relative; }
+        .process-step::after {
+            content: ''; position: absolute; top: 30px; right: -50%; width: 100%; height: 1px;
+            background: var(--border);
+        }
+        .process-step:last-child::after { display: none; }
+        .process-number {
+            width: 60px; height: 60px; border: 1px solid var(--accent); border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 1.5rem; color: var(--accent); font-family: 'Cormorant Garamond', serif;
+            font-size: 1.5rem; font-weight: 600;
+        }
+        .process-step h4 { font-size: 1.2rem; margin-bottom: 0.5rem; }
+        .process-step p { color: var(--text-muted); font-size: 0.85rem; }
+
+        footer { background: var(--bg-primary); border-top: 1px solid var(--border); padding: 4rem 0 2rem; }
+        .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 4rem; margin-bottom: 3rem; }
+        .footer-brand p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.8; }
+        .footer-links h4 { font-size: 1rem; margin-bottom: 1.5rem; color: var(--text-primary); letter-spacing: 2px; text-transform: uppercase; font-family: 'Inter', sans-serif; font-weight: 500; }
+        .footer-links ul { list-style: none; }
+        .footer-links li { margin-bottom: 0.75rem; }
+        .footer-links a { color: var(--text-muted); text-decoration: none; font-size: 0.9rem; transition: color 0.3s; }
+        .footer-links a:hover { color: var(--accent); }
+        .footer-bottom { border-top: 1px solid var(--border); padding-top: 2rem; text-align: center; color: var(--text-muted); font-size: 0.8rem; }
+
+        .fade-in { opacity: 0; transform: translateY(30px); transition: opacity 0.6s, transform 0.6s; }
+        .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+        @media (max-width: 968px) {
+            .about-grid { grid-template-columns: 1fr; }
+            .equipment-grid, .awards-grid, .process-grid { grid-template-columns: repeat(2, 1fr); }
+            .process-step::after { display: none; }
+            .footer-grid { grid-template-columns: 1fr; }
+            .nav-links { display: none; }
+            .mobile-menu { display: block; }
+            .page-header h1 { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="nav-container">
+        <a href="index.html" class="logo">
+            <div class="logo-icon"><i class="fas fa-camera"></i></div>
+            <div class="logo-text">Lumière <span>Studio</span></div>
+        </a>
+        <ul class="nav-links">
+            <li><a href="index.html">Inicio</a></li>
+            <li><a href="galeria.html">Galería</a></li>
+            <li><a href="precios.html">Precios</a></li>
+            <li><a href="sobre.html" class="active">Sobre Mí</a></li>
+            <li><a href="contacto.html">Contacto</a></li>
+        </ul>
+        <div class="mobile-menu" onclick="toggleMenu()"><i class="fas fa-bars"></i></div>
+    </div>
+</nav>
+
+<header class="page-header">
+    <div class="container">
+        <h1 class="fade-in">Sobre Mí</h1>
+        <div class="section-line"></div>
+        <p class="fade-in">La historia detrás del lente.</p>
+    </div>
+</header>
+
+<section class="about-section">
+    <div class="container">
+        <div class="about-grid">
+            <div class="about-image fade-in">
+                <img src="https://images.unsplash.com/photo-1556157382-97eda2d62296?w=600&h=800&fit=crop" alt="Fotógrafo profesional">
+            </div>
+            <div class="about-content fade-in">
+                <h2>Capturando la esencia<br>de cada momento</h2>
+                <p>Soy Alejandro Martínez, fotógrafo y director de fotografía con más de 12 años de experiencia en la industria creativa. Mi trabajo ha sido publicado en Vogue México, Harper's Bazaar, y he colaborado con marcas como Louis Vuitton, Nike y Coca-Cola.</p>
+                <p>Mi filosofía es simple: cada imagen debe contar una historia. No busco la perfección técnica por sí sola, sino esa conexión emocional que hace que una fotografía trascienda.</p>
+                <p>Formado en el Centro de la Imagen en Ciudad de México y con especializaciones en cinematografía en la Escuela de Cine de Praga, combino técnicas clásicas con tecnología de vanguardia para crear imágenes que perduran.</p>
+                <div class="about-stats">
+                    <div class="about-stat">
+                        <h3>12+</h3>
+                        <p>Años de experiencia</p>
+                    </div>
+                    <div class="about-stat">
+                        <h3>500+</h3>
+                        <p>Proyectos completados</p>
+                    </div>
+                    <div class="about-stat">
+                        <h3>50+</h3>
+                        <p>Marcas internacionales</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="equipment-section">
+    <div class="container">
+        <div style="text-align: center; margin-bottom: 4rem;">
+            <h2 class="fade-in" style="font-size: 2.5rem; letter-spacing: 2px;">Equipo Profesional</h2>
+            <div class="section-line"></div>
+            <p class="fade-in" style="color: var(--text-secondary);">Tecnología de última generación para resultados excepcionales.</p>
+        </div>
+        <div class="equipment-grid">
+            <div class="equipment-card fade-in">
+                <i class="fas fa-camera"></i>
+                <h4>Captura</h4>
+                <p>Sony A7R V<br>Fuji GFX 100S<br>Canon R5</p>
+            </div>
+            <div class="equipment-card fade-in">
+                <i class="fas fa-film"></i>
+                <h4>Video</h4>
+                <p>Sony FX6<br>RED Komodo 6K<br>DJI Ronin 4D</p>
+            </div>
+            <div class="equipment-card fade-in">
+                <i class="fas fa-lightbulb"></i>
+                <h4>Iluminación</h4>
+                <p>Profoto B10<br>Aputure 600D<br>LED Panel Godox</p>
+            </div>
+            <div class="equipment-card fade-in">
+                <i class="fas fa-drone"></i>
+                <h4>Aéreo</h4>
+                <p>DJI Inspire 3<br>Mavic 3 Pro<br>FPV Cinewhoop</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="awards-section">
+    <div class="container">
+        <div style="text-align: center; margin-bottom: 4rem;">
+            <h2 class="fade-in" style="font-size: 2.5rem; letter-spacing: 2px;">Reconocimientos</h2>
+            <div class="section-line"></div>
+        </div>
+        <div class="awards-grid">
+            <div class="award-card fade-in">
+                <span class="year">2025</span>
+                <i class="fas fa-award"></i>
+                <h4>World Press Photo</h4>
+                <p>Mención honorífica en categoría Retrato por serie "Rostros de México".</p>
+            </div>
+            <div class="award-card fade-in">
+                <span class="year">2024</span>
+                <i class="fas fa-award"></i>
+                <h4>Lucie Awards</h4>
+                <p>Premio al Mejor Fotógrafo de Moda en Latinoamérica.</p>
+            </div>
+            <div class="award-card fade-in">
+                <span class="year">2023</span>
+                <i class="fas fa-award"></i>
+                <h4>Cannes Lions</h4>
+                <p>Bronze Lion por campaña cinematográfica "Horizontes" para Nike.</p>
+            </div>
+            <div class="award-card fade-in">
+                <span class="year">2022</span>
+                <i class="fas fa-award"></i>
+                <h4>IPA International</h4>
+                <p>Primera categoría Paisaje por serie "Atacama: El Último Cielo".</p>
+            </div>
+            <div class="award-card fade-in">
+                <span class="year">2021</span>
+                <i class="fas fa-award"></i>
+                <h4>Communication Arts</h4>
+                <p>Excellence Award por editorial "Sombras y Luz" en Vogue Italia.</p>
+            </div>
+            <div class="award-card fade-in">
+                <span class="year">2020</span>
+                <i class="fas fa-award"></i>
+                <h4>ADC Annual Awards</h4>
+                <p>Gold Cube por dirección de fotografía en spot "Renacer".</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="process-section">
+    <div class="container">
+        <div style="text-align: center; margin-bottom: 4rem;">
+            <h2 class="fade-in" style="font-size: 2.5rem; letter-spacing: 2px;">Mi Proceso</h2>
+            <div class="section-line"></div>
+            <p class="fade-in" style="color: var(--text-secondary);">De la idea a la imagen final, paso a paso.</p>
+        </div>
+        <div class="process-grid">
+            <div class="process-step fade-in">
+                <div class="process-number">01</div>
+                <h4>Consulta</h4>
+                <p>Conversamos sobre tu visión, referencias y objetivos del proyecto.</p>
+            </div>
+            <div class="process-step fade-in">
+                <div class="process-number">02</div>
+                <h4>Pre-Producción</h4>
+                <p>Scouting de locaciones, moodboards, casting y planificación técnica.</p>
+            </div>
+            <div class="process-step fade-in">
+                <div class="process-number">03</div>
+                <h4>Producción</h4>
+                <p>Día de sesión con equipo completo, dirección artística y atención al detalle.</p>
+            </div>
+            <div class="process-step fade-in">
+                <div class="process-number">04</div>
+                <h4>Post-Producción</h4>
+                <p>Edición, color grading y entrega en formatos digitales de alta resolución.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section style="text-align: center; padding: 6rem 0; background: linear-gradient(135deg, var(--bg-secondary) 0%, var(--bg-primary) 100%);">
+    <div class="container">
+        <h2 class="fade-in" style="font-size: 3rem; margin-bottom: 1rem;">¿Trabajamos juntos?</h2>
+        <p class="fade-in" style="color: var(--text-secondary); margin-bottom: 2rem;">Cada proyecto es una nueva historia por contar.</p>
+        <a href="contacto.html" class="btn-primary" style="display: inline-flex; padding: 1.2rem 3rem; background: transparent; border: 1px solid var(--accent); color: var(--accent); text-decoration: none; font-weight: 500; letter-spacing: 2px; text-transform: uppercase; transition: all 0.4s;">Iniciar un Proyecto</a>
+    </div>
+</section>
+
+<footer>
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <a href="index.html" class="logo">
+                    <div class="logo-icon"><i class="fas fa-camera"></i></div>
+                    <div class="logo-text">Lumière <span>Studio</span></div>
+                </a>
+                <p>Fotografía y video profesional con enfoque artístico y cinematográfico.</p>
+            </div>
+            <div class="footer-links">
+                <h4>Navegación</h4>
+                <ul>
+                    <li><a href="index.html">Inicio</a></li>
+                    <li><a href="galeria.html">Galería</a></li>
+                    <li><a href="precios.html">Precios</a></li>
+                    <li><a href="contacto.html">Contacto</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Servicios</h4>
+                <ul>
+                    <li><a href="precios.html">Fotografía</a></li>
+                    <li><a href="precios.html">Video</a></li>
+                    <li><a href="precios.html">Post-Producción</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Legal</h4>
+                <ul>
+                    <li><a href="#">Aviso de Privacidad</a></li>
+                    <li><a href="#">Términos</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p> 2026 Lumière Studio. Todos los derechos reservados.</p>
+        </div>
+    </div>
+</footer>
+
+<script>
+    function toggleMenu() {
+        const nav = document.querySelector('.nav-links');
+        nav.style.display = nav.style.display === 'flex' ? 'none' : 'flex';
+        if (nav.style.display === 'flex') {
+            nav.style.position = 'absolute'; nav.style.top = '100%';
+            nav.style.left = '0'; nav.style.right = '0';
+            nav.style.background = 'var(--bg-primary)'; nav.style.flexDirection = 'column';
+            nav.style.padding = '2rem'; nav.style.borderBottom = '1px solid var(--border)';
+        }
+    }
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>

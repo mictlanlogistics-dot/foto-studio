@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Galería | Lumière Studio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-primary: #0a0a0a; --bg-secondary: #111111; --bg-card: #1a1a1a;
+            --bg-hover: #222222; --text-primary: #f5f5f5; --text-secondary: #a0a0a0;
+            --text-muted: #666666; --accent: #c9a227; --accent-light: #e8d5a3;
+            --border: #2a2a2a; --shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: var(--bg-primary); color: var(--text-primary); line-height: 1.6; }
+        h1, h2, h3, h4 { font-family: 'Cormorant Garamond', serif; font-weight: 300; }
+
+        .navbar { position: fixed; top: 0; width: 100%; z-index: 1000; background: rgba(10,10,10,0.95); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); }
+        .nav-container { max-width: 1400px; margin: 0 auto; padding: 1.2rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+        .logo { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; color: var(--text-primary); }
+        .logo-icon { width: 45px; height: 45px; border: 2px solid var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--accent); font-size: 1.1rem; }
+        .logo-text { font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; font-weight: 300; letter-spacing: 2px; }
+        .logo-text span { color: var(--accent); font-weight: 400; }
+        .nav-links { display: flex; gap: 3rem; list-style: none; align-items: center; }
+        .nav-links a { text-decoration: none; color: var(--text-secondary); font-weight: 400; font-size: 0.9rem; letter-spacing: 1px; text-transform: uppercase; transition: color 0.3s; position: relative; }
+        .nav-links a::after { content: ''; position: absolute; bottom: -6px; left: 0; width: 0; height: 1px; background: var(--accent); transition: width 0.3s; }
+        .nav-links a:hover::after, .nav-links a.active::after { width: 100%; }
+        .nav-links a:hover, .nav-links a.active { color: var(--accent); }
+        .mobile-menu { display: none; font-size: 1.5rem; cursor: pointer; color: var(--text-primary); }
+
+        .page-header { padding-top: 120px; padding-bottom: 3rem; text-align: center; }
+        .page-header h1 { font-size: 4rem; letter-spacing: 3px; margin-bottom: 1rem; }
+        .page-header p { color: var(--text-secondary); font-size: 1rem; }
+        .section-line { width: 60px; height: 1px; background: var(--accent); margin: 2rem auto; }
+
+        .gallery-filter { display: flex; justify-content: center; gap: 1rem; margin-bottom: 3rem; flex-wrap: wrap; padding: 0 2rem; }
+        .filter-btn {
+            background: transparent; border: 1px solid var(--border); color: var(--text-secondary);
+            padding: 0.75rem 2rem; cursor: pointer; font-size: 0.8rem; letter-spacing: 2px;
+            text-transform: uppercase; transition: all 0.3s; font-family: 'Inter', sans-serif;
+        }
+        .filter-btn:hover, .filter-btn.active { border-color: var(--accent); color: var(--accent); }
+
+        .gallery-masonry {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1px; background: var(--bg-primary);
+        }
+        .gallery-item {
+            position: relative; overflow: hidden; cursor: pointer; aspect-ratio: 3/4;
+            background: var(--bg-secondary);
+        }
+        .gallery-item.wide { aspect-ratio: 16/9; grid-column: span 2; }
+        .gallery-item.tall { aspect-ratio: 9/16; grid-row: span 2; }
+        @media (max-width: 768px) { .gallery-item.wide { grid-column: span 1; } }
+
+        .gallery-item img {
+            width: 100%; height: 100%; object-fit: cover;
+            transition: transform 0.6s, filter 0.4s; filter: grayscale(20%);
+        }
+        .gallery-item:hover img { transform: scale(1.08); filter: grayscale(0%); }
+
+        .gallery-overlay {
+            position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 60%);
+            display: flex; flex-direction: column; justify-content: flex-end;
+            padding: 2rem; opacity: 0; transition: opacity 0.4s;
+        }
+        .gallery-item:hover .gallery-overlay { opacity: 1; }
+        .gallery-overlay h4 { font-size: 1.3rem; margin-bottom: 0.5rem; }
+        .gallery-overlay p { color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1rem; }
+        .gallery-overlay .tags { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+        .gallery-overlay .tag {
+            background: rgba(201,162,39,0.2); color: var(--accent-light);
+            padding: 0.25rem 0.75rem; font-size: 0.7rem; letter-spacing: 1px;
+            text-transform: uppercase; border: 1px solid rgba(201,162,39,0.3);
+        }
+
+        .lightbox {
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.95);
+            z-index: 2000; align-items: center; justify-content: center;
+        }
+        .lightbox.active { display: flex; }
+        .lightbox-content { max-width: 90vw; max-height: 90vh; position: relative; }
+        .lightbox-content img { max-width: 100%; max-height: 90vh; object-fit: contain; }
+        .lightbox-close {
+            position: absolute; top: -50px; right: 0; color: var(--text-primary);
+            font-size: 2rem; cursor: pointer; background: none; border: none;
+        }
+        .lightbox-nav {
+            position: absolute; top: 50%; transform: translateY(-50%);
+            background: rgba(255,255,255,0.1); border: none; color: var(--text-primary);
+            width: 50px; height: 50px; border-radius: 50%; cursor: pointer;
+            font-size: 1.2rem; transition: background 0.3s;
+        }
+        .lightbox-nav:hover { background: var(--accent); }
+        .lightbox-prev { left: -80px; }
+        .lightbox-next { right: -80px; }
+        .lightbox-info {
+            position: absolute; bottom: -80px; left: 0; right: 0;
+            text-align: center; color: var(--text-secondary);
+        }
+        .lightbox-info h4 { color: var(--text-primary); font-size: 1.5rem; margin-bottom: 0.5rem; }
+
+        footer { background: var(--bg-primary); border-top: 1px solid var(--border); padding: 4rem 0 2rem; margin-top: 4rem; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 0 2rem; }
+        .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 4rem; margin-bottom: 3rem; }
+        .footer-brand p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.8; }
+        .footer-links h4 { font-size: 1rem; margin-bottom: 1.5rem; color: var(--text-primary); letter-spacing: 2px; text-transform: uppercase; font-family: 'Inter', sans-serif; font-weight: 500; }
+        .footer-links ul { list-style: none; }
+        .footer-links li { margin-bottom: 0.75rem; }
+        .footer-links a { color: var(--text-muted); text-decoration: none; font-size: 0.9rem; transition: color 0.3s; }
+        .footer-links a:hover { color: var(--accent); }
+        .footer-bottom { border-top: 1px solid var(--border); padding-top: 2rem; text-align: center; color: var(--text-muted); font-size: 0.8rem; }
+
+        .fade-in { opacity: 0; transform: translateY(30px); transition: opacity 0.6s, transform 0.6s; }
+        .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+        @media (max-width: 968px) {
+            .gallery-masonry { grid-template-columns: repeat(2, 1fr); }
+            .footer-grid { grid-template-columns: 1fr; }
+            .nav-links { display: none; }
+            .mobile-menu { display: block; }
+            .lightbox-prev { left: 10px; }
+            .lightbox-next { right: 10px; }
+            .page-header h1 { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="nav-container">
+        <a href="index.html" class="logo">
+            <div class="logo-icon"><i class="fas fa-camera"></i></div>
+            <div class="logo-text">Lumière <span>Studio</span></div>
+        </a>
+        <ul class="nav-links">
+            <li><a href="index.html">Inicio</a></li>
+            <li><a href="galeria.html" class="active">Galería</a></li>
+            <li><a href="precios.html">Precios</a></li>
+            <li><a href="sobre.html">Sobre Mí</a></li>
+            <li><a href="contacto.html">Contacto</a></li>
+        </ul>
+        <div class="mobile-menu" onclick="toggleMenu()"><i class="fas fa-bars"></i></div>
+    </div>
+</nav>
+
+<header class="page-header">
+    <div class="container">
+        <h1 class="fade-in">Portafolio</h1>
+        <div class="section-line"></div>
+        <p class="fade-in">Una colección curada de trabajos en fotografía y cinematografía.</p>
+    </div>
+</header>
+
+<section class="container">
+    <div class="gallery-filter fade-in">
+        <button class="filter-btn active" onclick="filterGallery('todos')">Todos</button>
+        <button class="filter-btn" onclick="filterGallery('retrato')">Retrato</button>
+        <button class="filter-btn" onclick="filterGallery('moda')">Moda</button>
+        <button class="filter-btn" onclick="filterGallery('bodas')">Bodas</button>
+        <button class="filter-btn" onclick="filterGallery('producto')">Producto</button>
+        <button class="filter-btn" onclick="filterGallery('video')">Video</button>
+        <button class="filter-btn" onclick="filterGallery('paisaje')">Paisaje</button>
+    </div>
+
+    <div class="gallery-masonry" id="gallery-grid">
+        <div class="gallery-item wide fade-in" data-category="retrato" onclick="openLightbox(0)">
+            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800&h=450&fit=crop" alt="Retrato editorial">
+            <div class="gallery-overlay">
+                <h4>Retrato Editorial</h4>
+                <p>Vogue México - Edición Primavera</p>
+                <div class="tags"><span class="tag">Retrato</span><span class="tag">Editorial</span></div>
+            </div>
+        </div>
+        <div class="gallery-item fade-in" data-category="moda" onclick="openLightbox(1)">
+            <img src="https://images.unsplash.com/photo-1469334031218-e382a71b716b?w=600&h=800&fit=crop" alt="Campaña moda">
+            <div class="gallery-overlay">
+                <h4>Campaña SS/26</h4>
+                <p>Diseñador Independiente</p>
+                <div class="tags"><span class="tag">Moda</span><span class="tag">Campaña</span></div>
+            </div>
+        </div>
+        <div class="gallery-item tall fade-in" data-category="bodas" onclick="openLightbox(2)">
+            <img src="https://images.unsplash.com/photo-1519741497674-611481863552?w=600&h=900&fit=crop" alt="Boda">
+            <div class="gallery-overlay">
+                <h4>Boda en Tulum</h4>
+                <p>Destino: Riviera Maya</p>
+                <div class="tags"><span class="tag">Boda</span><span class="tag">Destino</span></div>
+            </div>
+        </div>
+        <div class="gallery-item fade-in" data-category="producto" onclick="openLightbox(3)">
+            <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&h=800&fit=crop" alt="Producto">
+            <div class="gallery-overlay">
+                <h4>Reloj de Lujo</h4>
+                <p>Campaña Producto Premium</p>
+                <div class="tags"><span class="tag">Producto</span><span class="tag">Luxury</span></div>
+            </div>
+        </div>
+        <div class="gallery-item wide fade-in" data-category="video" onclick="openLightbox(4)">
+            <img src="https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?w=800&h=450&fit=crop" alt="Video">
+            <div class="gallery-overlay">
+                <h4>Producción Cinematográfica</h4>
+                <p>Spot Publicitario - 4K</p>
+                <div class="tags"><span class="tag">Video</span><span class="tag">4K</span></div>
+            </div>
+        </div>
+        <div class="gallery-item fade-in" data-category="paisaje" onclick="openLightbox(5)">
+            <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&h=800&fit=crop" alt="Paisaje">
+            <div class="gallery-overlay">
+                <h4>Patagonia</h4>
+                <p>Argentina - Amanecer</p>
+                <div class="tags"><span class="tag">Paisaje</span><span class="tag">Naturaleza</span></div>
+            </div>
+        </div>
+        <div class="gallery-item fade-in" data-category="retrato" onclick="openLightbox(6)">
+            <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=600&h=800&fit=crop" alt="Retrato">
+            <div class="gallery-overlay">
+                <h4>Retrato Artístico</h4>
+                <p>Estudio - Iluminación Natural</p>
+                <div class="tags"><span class="tag">Retrato</span><span class="tag">Estudio</span></div>
+            </div>
+        </div>
+        <div class="gallery-item fade-in" data-category="moda" onclick="openLightbox(7)">
+            <img src="https://images.unsplash.com/photo-1509631179647-0177331693ae?w=600&h=800&fit=crop" alt="Moda">
+            <div class="gallery-overlay">
+                <h4>Street Style</h4>
+                <p>Milán Fashion Week</p>
+                <div class="tags"><span class="tag">Moda</span><span class="tag">Street</span></div>
+            </div>
+        </div>
+        <div class="gallery-item wide fade-in" data-category="bodas" onclick="openLightbox(8)">
+            <img src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=800&h=450&fit=crop" alt="Boda">
+            <div class="gallery-overlay">
+                <h4>Ceremonia Civil</h4>
+                <p>Jardín Botánico - CDMX</p>
+                <div class="tags"><span class="tag">Boda</span><span class="tag">Ceremonia</span></div>
+            </div>
+        </div>
+        <div class="gallery-item fade-in" data-category="producto" onclick="openLightbox(9)">
+            <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&h=800&fit=crop" alt="Producto">
+            <div class="gallery-overlay">
+                <h4>Sneakers Campaign</h4>
+                <p>Producto Deportivo</p>
+                <div class="tags"><span class="tag">Producto</span><span class="tag">Deporte</span></div>
+            </div>
+        </div>
+        <div class="gallery-item tall fade-in" data-category="video" onclick="openLightbox(10)">
+            <img src="https://images.unsplash.com/photo-1471341971476-ae15ff5dd4ea?w=600&h=900&fit=crop" alt="Video">
+            <div class="gallery-overlay">
+                <h4>Behind the Scenes</h4>
+                <p>Documental de Producción</p>
+                <div class="tags"><span class="tag">Video</span><span class="tag">BTS</span></div>
+            </div>
+        </div>
+        <div class="gallery-item fade-in" data-category="paisaje" onclick="openLightbox(11)">
+            <img src="https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?w=600&h=800&fit=crop" alt="Paisaje">
+            <div class="gallery-overlay">
+                <h4>Desierto de Atacama</h4>
+                <p>Chile - Vía Láctea</p>
+                <div class="tags"><span class="tag">Paisaje</span><span class="tag">Nocturno</span></div>
+            </div>
+        </div>
+        <div class="gallery-item fade-in" data-category="retrato" onclick="openLightbox(12)">
+            <img src="https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=600&h=800&fit=crop" alt="Retrato">
+            <div class="gallery-overlay">
+                <h4>Beauty Shoot</h4>
+                <p>Maquillaje Editorial</p>
+                <div class="tags"><span class="tag">Retrato</span><span class="tag">Beauty</span></div>
+            </div>
+        </div>
+        <div class="gallery-item fade-in" data-category="moda" onclick="openLightbox(13)">
+            <img src="https://images.unsplash.com/photo-1558618666-fcd25c85f82e?w=600&h=800&fit=crop" alt="Moda">
+            <div class="gallery-overlay">
+                <h4>Lookbook FW/26</h4>
+                <p>Colección Otoño-Invierno</p>
+                <div class="tags"><span class="tag">Moda</span><span class="tag">Lookbook</span></div>
+            </div>
+        </div>
+        <div class="gallery-item wide fade-in" data-category="bodas" onclick="openLightbox(14)">
+            <img src="https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?w=800&h=450&fit=crop" alt="Boda">
+            <div class="gallery-overlay">
+                <h4>Recepción Nocturna</h4>
+                <p>Iluminación Ambiental</p>
+                <div class="tags"><span class="tag">Boda</span><span class="tag">Fiesta</span></div>
+            </div>
+        </div>
+        <div class="gallery-item fade-in" data-category="producto" onclick="openLightbox(15)">
+            <img src="https://images.unsplash.com/photo-1585386959984-a4155224a1ad?w=600&h=800&fit=crop" alt="Producto">
+            <div class="gallery-overlay">
+                <h4>Cosméticos Premium</h4>
+                <p>Still Life Profesional</p>
+                <div class="tags"><span class="tag">Producto</span><span class="tag">Cosmetics</span></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+    <div class="lightbox-content" onclick="event.stopPropagation()">
+        <button class="lightbox-close" onclick="closeLightbox()"><i class="fas fa-times"></i></button>
+        <button class="lightbox-nav lightbox-prev" onclick="prevImage()"><i class="fas fa-chevron-left"></i></button>
+        <img id="lightbox-img" src="" alt="">
+        <button class="lightbox-nav lightbox-next" onclick="nextImage()"><i class="fas fa-chevron-right"></i></button>
+        <div class="lightbox-info">
+            <h4 id="lightbox-title"></h4>
+            <p id="lightbox-desc"></p>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <div class="container">
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <a href="index.html" class="logo">
+                    <div class="logo-icon"><i class="fas fa-camera"></i></div>
+                    <div class="logo-text">Lumière <span>Studio</span></div>
+                </a>
+                <p>Fotografía y video profesional con enfoque artístico y cinematográfico.</p>
+            </div>
+            <div class="footer-links">
+                <h4>Navegación</h4>
+                <ul>
+                    <li><a href="index.html">Inicio</a></li>
+                    <li><a href="galeria.html">Galería</a></li>
+                    <li><a href="precios.html">Precios</a></li>
+                    <li><a href="contacto.html">Contacto</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Servicios</h4>
+                <ul>
+                    <li><a href="precios.html">Fotografía</a></li>
+                    <li><a href="precios.html">Video</a></li>
+                    <li><a href="precios.html">Post-Producción</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Legal</h4>
+                <ul>
+                    <li><a href="#">Aviso de Privacidad</a></li>
+                    <li><a href="#">Términos</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p> 2026 Lumière Studio. Todos los derechos reservados.</p>
+        </div>
+    </div>
+</footer>
+
+<script>
+    const galleryImages = [
+        { src: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=1200&h=800&fit=crop', title: 'Retrato Editorial', desc: 'Vogue México - Edición Primavera 2026' },
+        { src: 'https://images.unsplash.com/photo-1469334031218-e382a71b716b?w=1200&h=800&fit=crop', title: 'Campaña SS/26', desc: 'Diseñador Independiente - Ciudad de México' },
+        { src: 'https://images.unsplash.com/photo-1519741497674-611481863552?w=1200&h=800&fit=crop', title: 'Boda en Tulum', desc: 'Destino: Riviera Maya, Quintana Roo' },
+        { src: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=1200&h=800&fit=crop', title: 'Reloj de Lujo', desc: 'Campaña Producto Premium - Still Life' },
+        { src: 'https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?w=1200&h=800&fit=crop', title: 'Producción Cinematográfica', desc: 'Spot Publicitario en 4K' },
+        { src: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1200&h=800&fit=crop', title: 'Patagonia', desc: 'Argentina - Amanecer en la Cordillera' },
+        { src: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=1200&h=800&fit=crop', title: 'Retrato Artístico', desc: 'Estudio - Iluminación Natural' },
+        { src: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?w=1200&h=800&fit=crop', title: 'Street Style', desc: 'Milán Fashion Week 2026' },
+        { src: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?w=1200&h=800&fit=crop', title: 'Ceremonia Civil', desc: 'Jardín Botánico - CDMX' },
+        { src: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=1200&h=800&fit=crop', title: 'Sneakers Campaign', desc: 'Producto Deportivo - Campaña Digital' },
+        { src: 'https://images.unsplash.com/photo-1471341971476-ae15ff5dd4ea?w=1200&h=800&fit=crop', title: 'Behind the Scenes', desc: 'Documental de Producción' },
+        { src: 'https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?w=1200&h=800&fit=crop', title: 'Desierto de Atacama', desc: 'Chile - Fotografía Nocturna Vía Láctea' },
+        { src: 'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=1200&h=800&fit=crop', title: 'Beauty Shoot', desc: 'Maquillaje Editorial - Close Up' },
+        { src: 'https://images.unsplash.com/photo-1558618666-fcd25c85f82e?w=1200&h=800&fit=crop', title: 'Lookbook FW/26', desc: 'Colección Otoño-Invierno' },
+        { src: 'https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?w=1200&h=800&fit=crop', title: 'Recepción Nocturna', desc: 'Iluminación Ambiental LED' },
+        { src: 'https://images.unsplash.com/photo-1585386959984-a4155224a1ad?w=1200&h=800&fit=crop', title: 'Cosméticos Premium', desc: 'Still Life Profesional' }
+    ];
+
+    let currentIndex = 0;
+
+    function openLightbox(index) {
+        currentIndex = index;
+        updateLightbox();
+        document.getElementById('lightbox').classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function updateLightbox() {
+        const img = galleryImages[currentIndex];
+        document.getElementById('lightbox-img').src = img.src;
+        document.getElementById('lightbox-title').textContent = img.title;
+        document.getElementById('lightbox-desc').textContent = img.desc;
+    }
+
+    function closeLightbox(e) {
+        if (!e || e.target.id === 'lightbox') {
+            document.getElementById('lightbox').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+    }
+
+    function nextImage() {
+        currentIndex = (currentIndex + 1) % galleryImages.length;
+        updateLightbox();
+    }
+
+    function prevImage() {
+        currentIndex = (currentIndex - 1 + galleryImages.length) % galleryImages.length;
+        updateLightbox();
+    }
+
+    function filterGallery(category) {
+        document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+        document.querySelectorAll('.gallery-item').forEach(item => {
+            item.style.display = (category === 'todos' || item.dataset.category === category) ? 'block' : 'none';
+        });
+    }
+
+    function toggleMenu() {
+        const nav = document.querySelector('.nav-links');
+        nav.style.display = nav.style.display === 'flex' ? 'none' : 'flex';
+        if (nav.style.display === 'flex') {
+            nav.style.position = 'absolute'; nav.style.top = '100%';
+            nav.style.left = '0'; nav.style.right = '0';
+            nav.style.background = 'var(--bg-primary)'; nav.style.flexDirection = 'column';
+            nav.style.padding = '2rem'; nav.style.borderBottom = '1px solid var(--border)';
+        }
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (!document.getElementById('lightbox').classList.contains('active')) return;
+        if (e.key === 'Escape') closeLightbox();
+        if (e.key === 'ArrowRight') nextImage();
+        if (e.key === 'ArrowLeft') prevImage();
+    });
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
